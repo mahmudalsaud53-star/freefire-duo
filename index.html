@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF DUO BD — Free Fire Duo & Squad Finder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        ffdark: '#F8FAFC',
+                        ffcard: '#FFFFFF',
+                        ffborder: '#E2E8F0',
+                        fforange: '#EA580C',
+                        ffamber: '#F59E0B',
+                        ffcyan: '#0284C7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            overflow-x: hidden;
+            font-variant-numeric: tabular-nums;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #EA580C;
+        }
+        .glow-orange {
+            box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);
+        }
+        button, a, label, input, textarea {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Clean Top Header: Single-Line Large Bold Title + Auth Area -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo & Single-Line Title -->
+            <button onclick="switchView('feed')" class="flex items-center gap-2.5 group focus:outline-none min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-amber-500 flex items-center justify-center glow-orange flex-shrink-0 transition-transform group-hover:scale-105">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span class="text-xl sm:text-3xl font-black tracking-tight text-slate-900 whitespace-nowrap leading-none">
+                    FF DUO <span class="text-orange-600">BD</span>
+                </span>
+            </button>
+
+            <!-- Right Auth / Status Area -->
+            <div id="header-auth-area" class="flex-shrink-0">
+                <button onclick="openAuthModal('login')" class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-xs sm:text-sm font-bold shadow-md transition-all flex items-center gap-2 whitespace-nowrap">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Login / Sign Up</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container (with bottom padding so fixed bottom bar never hides content) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-28">
+
+        <!-- VIEW 1: FEED VIEW -->
+        <div id="view-feed" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Sidebar: Profile Summary & Filters (Desktop) -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-5">
+                <div id="sidebar-profile-card" class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="p-5 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Welcome to FF DUO BD</h3>
+                        <p class="text-xs text-slate-600">Browse as a guest, or create an account to post, upload videos, make friends, and chat.</p>
+                        <button onclick="openAuthModal('signup')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white text-xs font-bold shadow-md">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role Filter Pills (NO <select>) -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        <span>Filter by Role</span>
+                    </h3>
+                    <div class="flex flex-wrap gap-2" id="feed-filter-pills">
+                        <button onclick="filterFeed('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-orange-600 border-orange-600 text-white">All Posts</button>
+                        <button onclick="filterFeed('Duo Needed')" data-filter="Duo Needed" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:border-orange-400">Duo Needed</button>
+                        <button onclick="filterFeed('Rusher')" data-filter="Rusher" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:border-orange-400">Rusher</button>
+                        <button onclick="filterFeed('Sniper')" data-filter="Sniper" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:border-orange-400">Sniper</button>
+                        <button onclick="filterFeed('Support')" data-filter="Support" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:border-orange-400">Support</button>
+                        <button onclick="filterFeed('Gameplay')" data-filter="Gameplay" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-all bg-slate-100 border-slate-200 text-slate-700 hover:border-orange-400">Gameplay</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Feed Column -->
+            <section class="lg:col-span-6 space-y-5">
+                
+                <!-- Mobile Filter Pills -->
+                <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-1">
+                    <button onclick="filterFeed('all')" data-filter="all" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-orange-600 border-orange-600 text-white">All Posts</button>
+                    <button onclick="filterFeed('Duo Needed')" data-filter="Duo Needed" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white border-slate-200 text-slate-700">Duo Needed</button>
+                    <button onclick="filterFeed('Rusher')" data-filter="Rusher" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white border-slate-200 text-slate-700">Rusher</button>
+                    <button onclick="filterFeed('Sniper')" data-filter="Sniper" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white border-slate-200 text-slate-700">Sniper</button>
+                    <button onclick="filterFeed('Support')" data-filter="Support" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white border-slate-200 text-slate-700">Support</button>
+                    <button onclick="filterFeed('Gameplay')" data-filter="Gameplay" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all bg-white border-slate-200 text-slate-700">Gameplay</button>
+                </div>
+
+                <!-- Create Post Card -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <img id="composer-avatar" src="https://placehold.co/100x100/FFF7ED/EA580C?text=FF" onerror="this.src='https://placehold.co/100x100/FFF7ED/EA580C?text=FF'" class="w-11 h-11 rounded-full object-cover border-2 border-orange-500/40 flex-shrink-0" alt="Avatar">
+                        <div class="flex-1 min-w-0">
+                            <textarea id="post-text" rows="2" placeholder="Write a post to find your Duo or Squad... (e.g., Looking for an active Rusher for BR Ranked)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:bg-white transition-colors resize-none"></textarea>
+
+                            <!-- Custom Tag/Role Selector (NO <select>) -->
+                            <div class="mt-3">
+                                <span class="text-xs font-medium text-slate-500 block mb-1.5">Select Post Category:</span>
+                                <div class="flex flex-wrap gap-1.5" id="post-tag-selector">
+                                    <button type="button" onclick="selectPostTag('Duo Needed')" data-tag="Duo Needed" class="post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border bg-sky-600 border-sky-600 text-white transition-all">Duo Needed</button>
+                                    <button type="button" onclick="selectPostTag('Rusher')" data-tag="Rusher" class="post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 transition-all">Rusher</button>
+                                    <button type="button" onclick="selectPostTag('Sniper')" data-tag="Sniper" class="post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 transition-all">Sniper</button>
+                                    <button type="button" onclick="selectPostTag('Support')" data-tag="Support" class="post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 transition-all">Support</button>
+                                    <button type="button" onclick="selectPostTag('Gameplay')" data-tag="Gameplay" class="post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200 transition-all">Gameplay</button>
+                                </div>
+                            </div>
+
+                            <!-- Media Support Notice -->
+                            <div class="mt-2.5 flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
+                                <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Unlimited size • Up to 1 hour video supported</span>
+                            </div>
+
+                            <!-- Media Preview Container -->
+                            <div id="composer-media-preview" class="hidden mt-3 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                                <button type="button" onclick="clearComposerMedia()" class="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-slate-900/80 text-white hover:bg-red-600 transition-colors" title="Remove media">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                                <div id="composer-media-content"></div>
+                            </div>
+
+                            <!-- Upload & Submit Row -->
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition-colors">
+                                        <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <span>Photo</span>
+                                        <input type="file" id="post-image-input" accept="image/*" class="hidden" onchange="handleMediaSelect(event, 'image')">
+                                    </label>
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition-colors">
+                                        <svg class="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                                        <span>Video (1 hr)</span>
+                                        <input type="file" id="post-video-input" accept="video/*" class="hidden" onchange="handleMediaSelect(event, 'video')">
+                                    </label>
+                                    <button type="button" onclick="openLiveModal()" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5 border border-red-200 transition-colors">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                                        <span>Go Live</span>
+                                    </button>
+                                </div>
+
+                                <button onclick="createPost()" id="btn-submit-post" class="px-5 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-sm font-bold flex items-center gap-2 shadow-md transition-all">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                    <span>Post</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Posts Container -->
+                <div id="feed-posts-container" class="space-y-5">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2 shadow-sm">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">No posts yet. Be the first to post!</p>
+                        <p class="text-xs text-slate-500">Sign up to share text, photos, or gameplay videos up to 1 hour long.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Sidebar: Registered Players -->
+            <aside class="hidden lg:block lg:col-span-3 space-y-5">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        <span>Registered Players</span>
+                    </h3>
+                    <div id="sidebar-players-list" class="space-y-3">
+                        <p class="text-xs text-slate-500">No players registered yet.</p>
+                    </div>
+                    <button onclick="switchView('players')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-sky-700 border border-slate-200 transition-colors">
+                        View All Players
+                    </button>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm text-xs text-slate-600 space-y-2">
+                    <div class="flex items-center gap-2 text-orange-600 font-bold">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>Privacy Notice</span>
+                    </div>
+                    <p>To send private messages, send a friend request first. Private chat unlocks once the request is accepted.</p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- VIEW 2: PLAYERS DIRECTORY -->
+        <div id="view-players" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Players Directory</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Browse real player profiles and send friend requests to squad up</p>
+                </div>
+                <input type="text" id="player-search-input" oninput="renderPlayersDirectory()" placeholder="Search by name or UID..." class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 w-full sm:w-64">
+            </div>
+            <div id="players-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 shadow-sm">
+                    <p class="text-sm font-medium">No players registered yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: USER PROFILE VIEW -->
+        <div id="view-profile" class="hidden max-w-4xl mx-auto space-y-5">
+            <button onclick="switchView('feed')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-orange-600 flex items-center gap-2 shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Back to Feed</span>
+            </button>
+
+            <div id="profile-detail-container" class="space-y-5"></div>
+        </div>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR (Mobile & Desktop) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]">
+        <div class="max-w-3xl mx-auto px-2 py-2 flex items-center justify-around">
+            <button onclick="switchView('feed')" id="bnav-feed" class="bnav-btn flex flex-col items-center gap-1 text-orange-600 px-3 sm:px-5 py-1 rounded-xl transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span class="text-[11px] font-bold">Feed</span>
+            </button>
+            <button onclick="switchView('players')" id="bnav-players" class="bnav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-900 px-3 sm:px-5 py-1 rounded-xl transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="text-[11px] font-semibold">Players</span>
+            </button>
+            <button onclick="openChatDrawer()" id="bnav-chat" class="bnav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-900 px-3 sm:px-5 py-1 rounded-xl transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span class="text-[11px] font-semibold">Chat</span>
+            </button>
+            <button onclick="toggleNotifications()" id="bnav-notif" class="bnav-btn relative flex flex-col items-center gap-1 text-slate-500 hover:text-slate-900 px-3 sm:px-5 py-1 rounded-xl transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="notif-badge" class="hidden absolute top-0 right-2 sm:right-4 w-4 h-4 rounded-full bg-orange-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                <span class="text-[11px] font-semibold">Alerts</span>
+            </button>
+            <button onclick="handleMyProfileClick()" id="bnav-profile" class="bnav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-900 px-3 sm:px-5 py-1 rounded-xl transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="text-[11px] font-semibold">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- AUTH MODAL (Login / Sign Up) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+                <h2 id="auth-modal-title" class="text-lg font-bold text-slate-900">Login to Your Account</h2>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <!-- Toggle Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="setAuthMode('login')" id="tab-login" class="py-2 rounded-lg text-sm font-bold bg-orange-600 text-white transition-all">Login</button>
+                    <button type="button" onclick="setAuthMode('signup')" id="tab-signup" class="py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all">Sign Up</button>
+                </div>
+
+                <div id="auth-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium"></div>
+
+                <!-- Sign Up Extra Fields -->
+                <div id="signup-fields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Display Name (In-Game Name)</label>
+                        <input type="text" id="auth-name" placeholder="e.g., ProPlayer_BD" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Free Fire UID</label>
+                        <input type="text" id="auth-uid" placeholder="e.g., 123456789" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Select Your Rank</label>
+                        <div class="flex flex-wrap gap-1.5" id="signup-rank-pills">
+                            <button type="button" onclick="selectSignupRank('Heroic')" data-rank="Heroic" class="rank-pill px-3 py-1 rounded-full text-xs font-semibold border bg-orange-600 border-orange-600 text-white">Heroic</button>
+                            <button type="button" onclick="selectSignupRank('Grandmaster')" data-rank="Grandmaster" class="rank-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">Grandmaster</button>
+                            <button type="button" onclick="selectSignupRank('Master')" data-rank="Master" class="rank-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">Master</button>
+                            <button type="button" onclick="selectSignupRank('Diamond')" data-rank="Diamond" class="rank-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">Diamond</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Select Your Role</label>
+                        <div class="flex flex-wrap gap-1.5" id="signup-role-pills">
+                            <button type="button" onclick="selectSignupRole('Rusher')" data-role="Rusher" class="role-pill px-3 py-1 rounded-full text-xs font-semibold border bg-sky-600 border-sky-600 text-white">Rusher</button>
+                            <button type="button" onclick="selectSignupRole('Sniper')" data-role="Sniper" class="role-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">Sniper</button>
+                            <button type="button" onclick="selectSignupRole('Support')" data-role="Support" class="role-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">Support</button>
+                            <button type="button" onclick="selectSignupRole('IGL')" data-role="IGL" class="role-pill px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">IGL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                    <input type="email" id="auth-email" placeholder="example@gmail.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="auth-password" placeholder="At least 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-orange-500 focus:bg-white">
+                </div>
+
+                <button onclick="submitAuthForm()" id="btn-auth-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white font-bold text-sm shadow-md transition-all">
+                    Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS PANEL (Anchored above Bottom Nav) -->
+    <div id="notif-panel" class="hidden fixed bottom-20 right-3 sm:right-6 z-50 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <svg class="w-4 h-4 text-orange-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications & Friend Requests</span>
+            </h3>
+            <button onclick="toggleNotifications()" class="text-slate-400 hover:text-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 p-2 space-y-1">
+            <p class="text-xs text-slate-500 text-center py-6">No new notifications.</p>
+        </div>
+    </div>
+
+    <!-- MESSENGER / CHAT DRAWER -->
+    <div id="chat-drawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    <h3 class="text-base font-bold text-slate-900">Private Messenger (Friends Only)</h3>
+                </div>
+                <button onclick="closeChatDrawer()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 flex overflow-hidden">
+                <!-- Friends List Sidebar -->
+                <div class="w-1/3 min-w-[140px] sm:min-w-[220px] border-r border-slate-200 overflow-y-auto bg-slate-50">
+                    <div class="p-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">Friends List</div>
+                    <div id="chat-friends-list" class="divide-y divide-slate-200">
+                        <p class="text-xs text-slate-500 p-4 text-center">No friends yet.</p>
+                    </div>
+                </div>
+
+                <!-- Active Chat Area -->
+                <div class="flex-1 flex flex-col bg-white">
+                    <div id="chat-active-header" class="p-3 border-b border-slate-200 flex items-center gap-3 bg-slate-50/70">
+                        <span class="text-sm text-slate-500">Select a friend on the left to start chatting</span>
+                    </div>
+
+                    <div id="chat-messages-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40"></div>
+
+                    <form onsubmit="sendChatMessage(event)" id="chat-input-form" class="hidden p-3 border-t border-slate-200 bg-white flex items-center gap-2">
+                        <input type="text" id="chat-message-input" placeholder="Type a message..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center gap-1.5 transition-colors">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <span class="hidden sm:inline">Send</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert/confirm) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] space-y-2 pointer-events-none"></div>
+
+    <!-- CALL MODAL (Voice & Video Call) -->
+    <div id="call-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden shadow-2xl flex flex-col items-center p-6 text-center space-y-5">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="call-type-label">Voice Call</span>
+            </div>
+            <div class="w-full relative rounded-2xl overflow-hidden bg-slate-800 aspect-video hidden" id="call-video-wrap">
+                <video id="call-local-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
+            </div>
+            <img id="call-peer-avatar" src="https://placehold.co/150x150/0284C7/FFFFFF?text=FF" class="w-24 h-24 rounded-full object-cover border-4 border-sky-500 shadow-lg">
+            <div>
+                <h3 id="call-peer-name" class="text-xl font-bold text-white">Friend</h3>
+                <p id="call-status-text" class="text-sm text-slate-400 mt-1">Connecting...</p>
+            </div>
+            <div class="flex items-center gap-4 pt-2">
+                <button type="button" onclick="toggleCallMute()" id="btn-call-mute" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center border border-slate-600" title="Mute">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </button>
+                <button type="button" onclick="endCall()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center shadow-lg" title="End Call">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE STREAM MODAL -->
+    <div id="live-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                        <span>LIVE</span>
+                    </span>
+                    <span id="live-timer" class="text-xs font-mono text-slate-300">00:00</span>
+                </div>
+                <button type="button" onclick="stopLiveStream()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">End Live</button>
+            </div>
+            <div class="relative bg-black aspect-video">
+                <video id="live-preview-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
+                <div id="live-no-cam" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs p-4 text-center">
+                    <p>Camera preview unavailable. Allow camera permission to broadcast live video.</p>
+                </div>
+            </div>
+            <div class="p-4 space-y-2">
+                <input type="text" id="live-title-input" placeholder="Live title (e.g., BR Ranked Push with Duo!)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-red-500">
+                <button type="button" onclick="publishLivePost()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-white text-sm font-bold">Share Live Notice to Feed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Script (Runs immediately without blocking on external module CDNs) -->
+    <script>
+        const LOCAL_USERS_KEY = 'ff_duo_bd_local_users';
+        const LOCAL_SESSION_KEY = 'ff_duo_bd_local_session';
+        const LOCAL_POSTS_KEY = 'ff_duo_bd_local_posts';
+        const LOCAL_REQUESTS_KEY = 'ff_duo_bd_local_requests';
+        const LOCAL_FRIENDSHIPS_KEY = 'ff_duo_bd_local_friendships';
+
+        let currentUser = null;
+        let isRealUser = false;
+        let currentUserProfile = null;
+        let allProfiles = [];
+        let allPosts = [];
+        let allFriendRequests = [];
+        let allFriendships = [];
+        let activeFilter = 'all';
+        let selectedPostTag = 'Duo Needed';
+        let signupRank = 'Heroic';
+        let signupRole = 'Rusher';
+        let authMode = 'login';
+        let composerMedia = null;
+        let activeChatFriendId = null;
+
+        function loadJSON(key, fallback) {
+            try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+        }
+        function saveJSON(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.error(e); }
+        }
+
+        function getLocalUsers() { return loadJSON(LOCAL_USERS_KEY, []); }
+        function saveLocalUsers(users) { saveJSON(LOCAL_USERS_KEY, users); }
+        function setLocalSession(user) {
+            try {
+                if (user) localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(user));
+                else localStorage.removeItem(LOCAL_SESSION_KEY);
+            } catch (e) { console.error(e); }
+        }
+        function getLocalSession() { return loadJSON(LOCAL_SESSION_KEY, null); }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-red-600 text-white border-red-500',
+                info: 'bg-slate-900 text-white border-slate-700'
+            };
+            toast.className = `px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border ${colors[type] || colors.info} pointer-events-auto transition-all duration-300`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function initApp() {
+            const users = getLocalUsers();
+            allProfiles = users.map(u => u.profile).filter(Boolean);
+            allPosts = loadJSON(LOCAL_POSTS_KEY, []);
+            allFriendRequests = loadJSON(LOCAL_REQUESTS_KEY, []);
+            allFriendships = loadJSON(LOCAL_FRIENDSHIPS_KEY, []);
+
+            const localSess = getLocalSession();
+            if (localSess && localSess.uid) {
+                currentUser = { uid: localSess.uid, email: localSess.email, isAnonymous: false };
+                isRealUser = true;
+                currentUserProfile = localSess.profile;
+                if (currentUserProfile && !allProfiles.some(p => p.id === currentUserProfile.id)) {
+                    allProfiles.push(currentUserProfile);
+                }
+            }
+            renderAll();
+            updateNotificationsUI();
+        }
+
+        function requireRealAuth(actionText = 'perform this action') {
+            if (!isRealUser) {
+                showToast(`Please log in or create an account to ${actionText}.`, 'info');
+                openAuthModal('login');
+                return false;
+            }
+            return true;
+        }
+
+        function renderAll() {
+            updateHeaderAuthUI();
+            renderSidebarProfile();
+            renderSidebarPlayers();
+            renderFeed();
+            renderPlayersDirectory();
+            renderChatFriendsList();
+        }
+
+        function updateHeaderAuthUI() {
+            const area = document.getElementById('header-auth-area');
+            const compAvatar = document.getElementById('composer-avatar');
+            if (!area || !compAvatar) return;
+            if (isRealUser && currentUserProfile) {
+                compAvatar.src = currentUserProfile.avatar || 'https://placehold.co/100x100/EA580C/FFFFFF?text=FF';
+                area.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <button onclick="openProfile('${currentUserProfile.id}')" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors">
+                            <img src="${currentUserProfile.avatar || 'https://placehold.co/100x100/EA580C/FFFFFF?text=FF'}" class="w-7 h-7 rounded-full object-cover border border-orange-500" alt="Me">
+                            <span class="hidden sm:inline text-xs font-bold text-slate-900">${escapeHtml(currentUserProfile.name)}</span>
+                        </button>
+                        <button onclick="handleLogout()" class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 transition-colors" title="Logout">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
+                    </div>
+                `;
+            } else {
+                compAvatar.src = 'https://placehold.co/100x100/FFF7ED/EA580C?text=FF';
+                area.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-xs sm:text-sm font-bold shadow-md transition-all flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                        <span>Login / Sign Up</span>
+                    </button>
+                `;
+            }
+        }
+
+        function renderSidebarProfile() {
+            const card = document.getElementById('sidebar-profile-card');
+            if (!card) return;
+            if (isRealUser && currentUserProfile) {
+                card.innerHTML = `
+                    <div class="h-20 bg-gradient-to-r from-slate-900 via-red-950 to-orange-950 relative flex items-center justify-center overflow-hidden">
+                        <svg class="h-10 w-auto opacity-95" viewBox="0 0 220 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 14L38 22V36C38 45 30 51 22 54C14 51 6 45 6 36V22L22 14Z" fill="#DC2626"/>
+                            <path d="M22 20L32 25V35C32 41 27 45 22 47C17 45 12 41 12 35V25L22 20Z" fill="#FFFFFF"/>
+                            <path d="M22 24L27 32H23V42H21V32H17L22 24Z" fill="#DC2626"/>
+                            <text x="50" y="38" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="2">GARENA</text>
+                        </svg>
+                    </div>
+                    <div class="px-4 pb-4 -mt-8 relative">
+                        <img src="${currentUserProfile.avatar || 'https://placehold.co/120x120/EA580C/FFFFFF?text=FF'}" class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md">
+                        <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHtml(currentUserProfile.name)}</h3>
+                        <p class="text-xs text-slate-500">UID: <span class="text-sky-600 font-mono font-semibold">${escapeHtml(currentUserProfile.ffUid || 'N/A')}</span></p>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">${escapeHtml(currentUserProfile.rank)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(currentUserProfile.role)}</span>
+                        </div>
+                        <button onclick="openProfile('${currentUserProfile.id}')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200 transition-colors">
+                            View My Profile
+                        </button>
+                    </div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div class="p-5 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Welcome to FF DUO BD</h3>
+                        <p class="text-xs text-slate-600">Browse as a guest, or create an account to post, upload videos, make friends, and chat.</p>
+                        <button onclick="openAuthModal('signup')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white text-xs font-bold shadow-md">
+                            Create Account
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderSidebarPlayers() {
+            const list = document.getElementById('sidebar-players-list');
+            if (!list) return;
+            const others = allProfiles.filter(p => !currentUserProfile || p.id !== currentUserProfile.id).slice(0, 5);
+            if (others.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-500">No players registered yet.</p>`;
+                return;
+            }
+            list.innerHTML = others.map(p => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer" onclick="openProfile('${p.id}')">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${p.avatar || 'https://placehold.co/100x100/FFF7ED/EA580C?text=FF'}" class="w-9 h-9 rounded-full object-cover border border-slate-200 flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.name)}</p>
+                            <p class="text-[10px] text-sky-600 font-semibold truncate">${escapeHtml(p.rank)} • ${escapeHtml(p.role)}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-posts-container');
+            if (!container) return;
+            const filtered = activeFilter === 'all' ? allPosts : allPosts.filter(p => p.tag === activeFilter);
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2 shadow-sm">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800">No posts yet. Be the first to post!</p>
+                        <p class="text-xs text-slate-500">Sign up to share text, photos, or gameplay videos up to 1 hour long.</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = filtered.map(post => {
+                const isLiked = currentUser && post.likes && post.likes.includes(currentUser.uid);
+                const likeCount = post.likes ? post.likes.length : 0;
+                const comments = post.comments || [];
+                const timeStr = formatTime(post.createdAt);
+                let mediaHtml = '';
+                if (post.mediaUrl) {
+                    mediaHtml = post.mediaType === 'video'
+                        ? `<video src="${post.mediaUrl}" controls class="w-full max-h-96 bg-black rounded-xl border border-slate-200"></video>`
+                        : `<img src="${post.mediaUrl}" onerror="this.src='https://placehold.co/800x420/F1F5F9/EA580C?text=Media'" class="w-full max-h-[420px] object-cover rounded-xl border border-slate-200" alt="Post Media">`;
+                }
+                return `
+                    <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 cursor-pointer" onclick="openProfile('${post.authorId}')">
+                                <img src="${post.authorAvatar || 'https://placehold.co/100x100/EA580C/FFFFFF?text=FF'}" class="w-11 h-11 rounded-full object-cover border-2 border-orange-200" alt="Author">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="text-sm font-bold text-slate-900 hover:text-orange-600 transition-colors">${escapeHtml(post.authorName)}</h4>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">${escapeHtml(post.authorRank || 'Heroic')}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500">${timeStr}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">${escapeHtml(post.tag || 'Duo Needed')}</span>
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(post.text)}</p>
+                        ${mediaHtml}
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleLike('${post.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${isLiked ? 'bg-orange-50 text-orange-600 border border-orange-300' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'}">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    <span>Like (${likeCount})</span>
+                                </button>
+                                <button onclick="document.getElementById('comment-box-${post.id}').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                    <span>Comment (${comments.length})</span>
+                                </button>
+                            </div>
+                            ${(!currentUserProfile || post.authorId !== currentUserProfile.id) ? `
+                            <button onclick="sendFriendRequest('${post.authorId}', '${escapeHtml(post.authorName)}')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold border border-sky-200 flex items-center gap-1.5 transition-colors">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                                <span class="hidden sm:inline">Add Friend</span>
+                            </button>` : ''}
+                        </div>
+                        <div id="comment-box-${post.id}" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+                            <div class="space-y-2 max-h-48 overflow-y-auto">
+                                ${comments.map(c => `
+                                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+                                        <span class="text-xs font-bold text-orange-600">${escapeHtml(c.userName)}</span>
+                                        <p class="text-xs text-slate-700 mt-0.5">${escapeHtml(c.text)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <form onsubmit="submitComment(event, '${post.id}')" class="flex gap-2">
+                                <input type="text" id="comment-input-${post.id}" placeholder="Write a comment..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-sky-500">
+                                <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white font-bold text-xs">Send</button>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderPlayersDirectory() {
+            const grid = document.getElementById('players-directory-grid');
+            if (!grid) return;
+            const search = (document.getElementById('player-search-input')?.value || '').toLowerCase();
+            const list = allProfiles.filter(p => p.name.toLowerCase().includes(search) || (p.ffUid && p.ffUid.toLowerCase().includes(search)));
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 shadow-sm"><p class="text-sm font-medium">No players registered yet.</p></div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => {
+                const isMe = currentUserProfile && p.id === currentUserProfile.id;
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+                        <div class="h-20 bg-gradient-to-r from-slate-900 via-red-950 to-orange-950 relative flex items-center justify-center overflow-hidden">
+                            <svg class="h-9 w-auto opacity-95" viewBox="0 0 220 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 14L38 22V36C38 45 30 51 22 54C14 51 6 45 6 36V22L22 14Z" fill="#DC2626"/>
+                                <path d="M22 20L32 25V35C32 41 27 45 22 47C17 45 12 41 12 35V25L22 20Z" fill="#FFFFFF"/>
+                                <path d="M22 24L27 32H23V42H21V32H17L22 24Z" fill="#DC2626"/>
+                                <text x="50" y="38" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="2">GARENA</text>
+                            </svg>
+                        </div>
+                        <div class="p-4 pt-0 -mt-8 flex-1 flex flex-col">
+                            <img src="${p.avatar || 'https://placehold.co/120x120/EA580C/FFFFFF?text=FF'}" class="w-16 h-16 rounded-full object-cover border-4 border-white shadow-md cursor-pointer" onclick="openProfile('${p.id}')">
+                            <h3 class="text-base font-bold text-slate-900 mt-2 cursor-pointer hover:text-orange-600" onclick="openProfile('${p.id}')">${escapeHtml(p.name)}</h3>
+                            <p class="text-xs text-slate-500">UID: <span class="text-sky-600 font-mono font-semibold">${escapeHtml(p.ffUid || 'N/A')}</span></p>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">${escapeHtml(p.rank)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(p.role)}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-2 line-clamp-2 flex-1">${escapeHtml(p.bio || 'Free Fire Player')}</p>
+                            <div class="mt-4 flex gap-2">
+                                <button onclick="openProfile('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 border border-slate-200">Profile</button>
+                                ${!isMe ? `<button onclick="sendFriendRequest('${p.id}', '${escapeHtml(p.name)}')" class="flex-1 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-bold text-white">Add Friend</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openProfile(profileId) {
+            const profile = allProfiles.find(p => p.id === profileId);
+            if (!profile) return;
+            const isMe = currentUserProfile && profile.id === currentUserProfile.id;
+            const isFriend = areFriends(currentUserProfile?.id, profile.id);
+            const userPosts = allPosts.filter(p => p.authorId === profile.id);
+
+            const container = document.getElementById('profile-detail-container');
+            container.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                    <div class="h-44 sm:h-56 bg-gradient-to-r from-slate-900 via-red-950 to-orange-950 relative flex items-center justify-center overflow-hidden">
+                        <svg class="h-16 sm:h-20 w-auto drop-shadow-2xl" viewBox="0 0 260 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M28 12L48 22V39C48 50 38 58 28 62C18 58 8 50 8 39V22L28 12Z" fill="#DC2626"/>
+                            <path d="M28 19L41 25V38C41 46 34 51 28 54C22 51 15 46 15 38V25L28 19Z" fill="#FFFFFF"/>
+                            <path d="M28 24L35 35H30V47H26V35H21L28 24Z" fill="#DC2626"/>
+                            <text x="64" y="45" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="3">GARENA</text>
+                        </svg>
+                    </div>
+                    <div class="p-5 sm:p-6 -mt-14 relative">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                            <div class="flex items-end gap-4">
+                                <div class="relative">
+                                    <img src="${profile.avatar || 'https://placehold.co/150x150/EA580C/FFFFFF?text=FF'}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white shadow-lg">
+                                    ${isMe ? `
+                                    <label class="absolute bottom-0 right-0 cursor-pointer p-2 rounded-full bg-orange-600 hover:bg-orange-500 text-white shadow-lg border-2 border-white" title="Change Avatar">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                        <input type="file" accept="image/*" class="hidden" onchange="updateProfilePhoto(event, 'avatar')">
+                                    </label>` : ''}
+                                </div>
+                                <div class="pb-1">
+                                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(profile.name)}</h2>
+                                    <p class="text-xs sm:text-sm text-slate-500">UID: <span class="text-sky-600 font-mono font-semibold">${escapeHtml(profile.ffUid || 'N/A')}</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${!isMe ? (isFriend ? `
+                                    <button onclick="openChatWithFriend('${profile.id}')" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-bold text-sm flex items-center gap-2">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                        <span>Message</span>
+                                    </button>
+                                ` : `
+                                    <button onclick="sendFriendRequest('${profile.id}', '${escapeHtml(profile.name)}')" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm flex items-center gap-2">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                                        <span>Add Friend</span>
+                                    </button>
+                                `) : ''}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200">Rank: ${escapeHtml(profile.rank)}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">Role: ${escapeHtml(profile.role)}</span>
+                        </div>
+                        <p class="text-sm text-slate-700 mt-3">${escapeHtml(profile.bio || 'No bio added yet.')}</p>
+                    </div>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 px-1">${escapeHtml(profile.name)}'s Posts (${userPosts.length})</h3>
+                <div class="space-y-4">
+                    ${userPosts.length === 0 ? `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-slate-500 text-sm shadow-sm">No posts yet.</div>` :
+                        userPosts.map(p => `
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-sky-700">${escapeHtml(p.tag)}</span>
+                                    <span class="text-[11px] text-slate-500">${formatTime(p.createdAt)}</span>
+                                </div>
+                                <p class="text-sm text-slate-800">${escapeHtml(p.text)}</p>
+                                ${p.mediaUrl ? (p.mediaType === 'video' ? `<video src="${p.mediaUrl}" controls class="w-full max-h-80 rounded-xl"></video>` : `<img src="${p.mediaUrl}" class="w-full max-h-80 object-cover rounded-xl">`) : ''}
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+            switchView('profile');
+        }
+
+        function updateProfilePhoto(event, field) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !isRealUser || !currentUserProfile) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                currentUserProfile[field] = dataUrl;
+                const pIdx = allProfiles.findIndex(p => p.id === currentUserProfile.id);
+                if (pIdx > -1) allProfiles[pIdx][field] = dataUrl;
+                else allProfiles.push({ ...currentUserProfile });
+                setLocalSession({ uid: currentUser.uid, email: currentUser.email, profile: currentUserProfile });
+                const users = getLocalUsers();
+                const uIdx = users.findIndex(u => u.uid === currentUser.uid);
+                if (uIdx > -1) { users[uIdx].profile[field] = dataUrl; saveLocalUsers(users); }
+                showToast('Profile photo updated!', 'success');
+                openProfile(currentUser.uid);
+                renderSidebarProfile();
+                updateHeaderAuthUI();
+                event.target.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleMediaSelect(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            composerMedia = { type, url: URL.createObjectURL(file) };
+            const prev = document.getElementById('composer-media-preview');
+            const content = document.getElementById('composer-media-content');
+            prev.classList.remove('hidden');
+            content.innerHTML = type === 'video'
+                ? `<video src="${composerMedia.url}" controls class="w-full max-h-72 bg-black"></video>`
+                : `<img src="${composerMedia.url}" class="w-full max-h-72 object-cover">`;
+        }
+
+        function clearComposerMedia() {
+            composerMedia = null;
+            document.getElementById('composer-media-preview').classList.add('hidden');
+            document.getElementById('composer-media-content').innerHTML = '';
+        }
+
+        function createPost() {
+            if (!requireRealAuth('create a post')) return;
+            const text = document.getElementById('post-text').value.trim();
+            if (!text && !composerMedia) {
+                showToast('Please write something or attach a photo/video.', 'error');
+                return;
+            }
+            const newPost = {
+                id: 'post_' + Date.now(),
+                authorId: currentUser.uid,
+                authorName: currentUserProfile?.name || 'Player',
+                authorAvatar: currentUserProfile?.avatar || 'https://placehold.co/100x100/EA580C/FFFFFF?text=FF',
+                authorRank: currentUserProfile?.rank || 'Heroic',
+                tag: selectedPostTag,
+                text,
+                mediaUrl: composerMedia ? composerMedia.url : null,
+                mediaType: composerMedia ? composerMedia.type : null,
+                likes: [],
+                comments: [],
+                createdAt: Date.now()
+            };
+            allPosts.unshift(newPost);
+            saveJSON(LOCAL_POSTS_KEY, allPosts);
+            document.getElementById('post-text').value = '';
+            clearComposerMedia();
+            renderFeed();
+            showToast('Post published successfully!', 'success');
+        }
+
+        function toggleLike(postId) {
+            if (!requireRealAuth('like posts')) return;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            post.likes = post.likes || [];
+            const idx = post.likes.indexOf(currentUser.uid);
+            if (idx > -1) post.likes.splice(idx, 1);
+            else post.likes.push(currentUser.uid);
+            saveJSON(LOCAL_POSTS_KEY, allPosts);
+            renderFeed();
+        }
+
+        function submitComment(e, postId) {
+            e.preventDefault();
+            if (!requireRealAuth('comment on posts')) return;
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            post.comments = post.comments || [];
+            post.comments.push({ userName: currentUserProfile?.name || 'Player', text, createdAt: Date.now() });
+            saveJSON(LOCAL_POSTS_KEY, allPosts);
+            renderFeed();
+        }
+
+        function sendFriendRequest(toUserId, toUserName) {
+            if (!requireRealAuth('send friend requests')) return;
+            if (toUserId === currentUser.uid) return;
+            if (areFriends(currentUser.uid, toUserId)) {
+                showToast('You are already friends!', 'info');
+                return;
+            }
+            if (allFriendRequests.some(r => r.fromId === currentUser.uid && r.toId === toUserId && r.status === 'pending')) {
+                showToast('Friend request already sent.', 'info');
+                return;
+            }
+            allFriendRequests.push({
+                id: 'req_' + Date.now(),
+                fromId: currentUser.uid,
+                fromName: currentUserProfile?.name || 'Player',
+                fromAvatar: currentUserProfile?.avatar || '',
+                toId: toUserId,
+                toName: toUserName,
+                status: 'pending',
+                createdAt: Date.now()
+            });
+            saveJSON(LOCAL_REQUESTS_KEY, allFriendRequests);
+            showToast(`Friend request sent to ${toUserName}!`, 'success');
+        }
+
+        function updateNotificationsUI() {
+            const badge = document.getElementById('notif-badge');
+            const list = document.getElementById('notif-list');
+            if (!badge || !list) return;
+            if (!currentUser || !isRealUser) {
+                badge.classList.add('hidden');
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No new notifications.</p>`;
+                return;
+            }
+            const incoming = allFriendRequests.filter(r => r.toId === currentUser.uid && r.status === 'pending');
+            if (incoming.length > 0) {
+                badge.classList.remove('hidden');
+                badge.innerText = incoming.length;
+                list.innerHTML = incoming.map(r => `
+                    <div class="p-3 bg-slate-50 rounded-xl flex items-center justify-between gap-2 border border-slate-200">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(r.fromName)}</p>
+                            <p class="text-[11px] text-slate-500">Sent you a friend request</p>
+                        </div>
+                        <div class="flex gap-1.5 flex-shrink-0">
+                            <button onclick="respondFriendRequest('${r.id}', '${r.fromId}', '${escapeHtml(r.fromName)}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Accept</button>
+                            <button onclick="respondFriendRequest('${r.id}', '${r.fromId}', '${escapeHtml(r.fromName)}', false)" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-red-600 hover:text-white text-slate-700 text-[11px] font-bold">Decline</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                badge.classList.add('hidden');
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No new notifications.</p>`;
+            }
+        }
+
+        function respondFriendRequest(reqId, fromId, fromName, accept) {
+            const req = allFriendRequests.find(r => r.id === reqId);
+            if (req) req.status = accept ? 'accepted' : 'declined';
+            saveJSON(LOCAL_REQUESTS_KEY, allFriendRequests);
+            if (accept && !areFriends(currentUser.uid, fromId)) {
+                allFriendships.push({ id: [currentUser.uid, fromId].sort().join('_'), users: [currentUser.uid, fromId], createdAt: Date.now() });
+                saveJSON(LOCAL_FRIENDSHIPS_KEY, allFriendships);
+            }
+            updateNotificationsUI();
+            renderChatFriendsList();
+            showToast(accept ? `You are now friends with ${fromName}!` : 'Friend request declined.', accept ? 'success' : 'info');
+        }
+
+        function areFriends(uid1, uid2) {
+            if (!uid1 || !uid2) return false;
+            return allFriendships.some(f => f.users && f.users.includes(uid1) && f.users.includes(uid2));
+        }
+
+        function openChatDrawer() {
+            if (!requireRealAuth('use Messenger')) return;
+            document.getElementById('chat-drawer').classList.remove('hidden');
+            renderChatFriendsList();
+        }
+        function closeChatDrawer() { document.getElementById('chat-drawer').classList.add('hidden'); }
+        function openChatWithFriend(friendId) { openChatDrawer(); selectChatFriend(friendId); }
+
+        function renderChatFriendsList() {
+            const container = document.getElementById('chat-friends-list');
+            if (!container || !currentUser || !isRealUser) return;
+            const myFriendIds = allFriendships.filter(f => f.users && f.users.includes(currentUser.uid)).map(f => f.users.find(id => id !== currentUser.uid));
+            if (myFriendIds.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">No friends yet. Add friends to unlock private chat.</p>`;
+                return;
+            }
+            container.innerHTML = myFriendIds.map(fid => {
+                const p = allProfiles.find(x => x.id === fid) || { id: fid, name: 'Friend', avatar: '' };
+                const active = activeChatFriendId === fid;
+                return `
+                    <button onclick="selectChatFriend('${fid}')" class="w-full p-3 flex items-center gap-2.5 text-left transition-colors ${active ? 'bg-sky-50 border-r-2 border-sky-600' : 'hover:bg-slate-100'}">
+                        <img src="${p.avatar || 'https://placehold.co/100x100/0284C7/FFFFFF?text=FF'}" class="w-9 h-9 rounded-full object-cover border border-slate-200 flex-shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.name)}</p>
+                            <p class="text-[10px] text-emerald-600 font-semibold">Friend • Tap to chat</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderChatMessages() {
+            if (!activeChatFriendId || !currentUser) return;
+            const pairId = [currentUser.uid, activeChatFriendId].sort().join('_');
+            const msgs = loadJSON(`ff_chat_${pairId}`, []);
+            const box = document.getElementById('chat-messages-container');
+            if (msgs.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-500 text-center my-8">No messages yet. Say hello to start the conversation!</p>`;
+            } else {
+                box.innerHTML = msgs.map(m => {
+                    const mine = m.senderId === currentUser.uid;
+                    return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[75%] px-3.5 py-2 rounded-2xl text-sm ${mine ? 'bg-orange-600 text-white rounded-br-sm' : 'bg-slate-200 text-slate-900 rounded-bl-sm'}">${escapeHtml(m.text)}</div></div>`;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            }
+        }
+
+        function selectChatFriend(friendId) {
+            activeChatFriendId = friendId;
+            const friend = allProfiles.find(x => x.id === friendId) || { id: friendId, name: 'Friend', avatar: '' };
+            document.getElementById('chat-active-header').innerHTML = `
+                <div class="flex items-center justify-between w-full gap-2">
+                    <div class="flex items-center gap-3">
+                        <img src="${friend.avatar || 'https://placehold.co/100x100/0284C7/FFFFFF?text=FF'}" class="w-8 h-8 rounded-full object-cover border border-sky-500">
+                        <div>
+                            <p class="text-sm font-bold text-slate-900">${escapeHtml(friend.name)}</p>
+                            <p class="text-[10px] text-sky-600 font-semibold">Private Chat</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="startCall('${friendId}', 'audio')" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200" title="Voice Call">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </button>
+                        <button type="button" onclick="startCall('${friendId}', 'video')" class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200" title="Video Call">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('chat-input-form').classList.remove('hidden');
+            renderChatFriendsList();
+            renderChatMessages();
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            if (!activeChatFriendId || !currentUser) return;
+            const input = document.getElementById('chat-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const pairId = [currentUser.uid, activeChatFriendId].sort().join('_');
+            const msgs = loadJSON(`ff_chat_${pairId}`, []);
+            msgs.push({ senderId: currentUser.uid, text, createdAt: Date.now() });
+            saveJSON(`ff_chat_${pairId}`, msgs);
+            input.value = '';
+            renderChatMessages();
+        }
+
+        function openAuthModal(mode = 'login') {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            setAuthMode(mode);
+        }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isSignup = mode === 'signup';
+            document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
+            document.getElementById('auth-modal-title').innerText = isSignup ? 'Create a New Account' : 'Login to Your Account';
+            document.getElementById('btn-auth-submit').innerText = isSignup ? 'Sign Up' : 'Login';
+            document.getElementById('tab-login').className = !isSignup ? 'py-2 rounded-lg text-sm font-bold bg-orange-600 text-white transition-all' : 'py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            document.getElementById('tab-signup').className = isSignup ? 'py-2 rounded-lg text-sm font-bold bg-orange-600 text-white transition-all' : 'py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition-all';
+            document.getElementById('auth-error').classList.add('hidden');
+        }
+
+        function submitAuthForm() {
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const pass = document.getElementById('auth-password').value;
+            const errBox = document.getElementById('auth-error');
+            errBox.classList.add('hidden');
+            if (!email || !pass) { errBox.innerText = 'Please enter both email and password.'; errBox.classList.remove('hidden'); return; }
+            if (pass.length < 6) { errBox.innerText = 'Password must be at least 6 characters.'; errBox.classList.remove('hidden'); return; }
+
+            const users = getLocalUsers();
+            if (authMode === 'signup') {
+                if (users.some(u => u.email === email)) { errBox.innerText = 'An account with this email already exists. Please log in.'; errBox.classList.remove('hidden'); return; }
+                const name = document.getElementById('auth-name').value.trim() || 'FF_Player';
+                const ffUid = document.getElementById('auth-uid').value.trim() || '00000000';
+                const uid = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                const profileData = {
+                    id: uid, name, ffUid, rank: signupRank, role: signupRole,
+                    bio: 'Free Fire player looking for a duo.',
+                    avatar: `https://placehold.co/150x150/EA580C/FFFFFF?text=${encodeURIComponent(name.slice(0,2).toUpperCase())}`,
+                    createdAt: Date.now()
+                };
+                users.push({ uid, email, pass, profile: profileData });
+                saveLocalUsers(users);
+                allProfiles.push(profileData);
+                currentUser = { uid, email, isAnonymous: false };
+                isRealUser = true;
+                currentUserProfile = profileData;
+                setLocalSession({ uid, email, profile: profileData });
+                showToast('Account created successfully!', 'success');
+            } else {
+                const found = users.find(u => u.email === email && u.pass === pass);
+                if (!found) { errBox.innerText = 'Account not found or wrong password. Please Sign Up first.'; errBox.classList.remove('hidden'); return; }
+                currentUser = { uid: found.uid, email: found.email, isAnonymous: false };
+                isRealUser = true;
+                currentUserProfile = found.profile;
+                setLocalSession({ uid: found.uid, email: found.email, profile: found.profile });
+                showToast('Logged in successfully!', 'success');
+            }
+            renderAll();
+            updateNotificationsUI();
+            closeAuthModal();
+        }
+
+        function handleLogout() {
+            setLocalSession(null);
+            currentUser = null;
+            isRealUser = false;
+            currentUserProfile = null;
+            renderAll();
+            updateNotificationsUI();
+            showToast('Logged out successfully.', 'info');
+            switchView('feed');
+        }
+
+        function selectPostTag(tag) {
+            selectedPostTag = tag;
+            document.querySelectorAll('.post-tag-btn').forEach(btn => {
+                const active = btn.dataset.tag === tag;
+                btn.className = `post-tag-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all ${active ? 'bg-sky-600 border-sky-600 text-white' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'}`;
+            });
+        }
+        function selectSignupRank(rank) {
+            signupRank = rank;
+            document.querySelectorAll('.rank-pill').forEach(btn => {
+                const active = btn.dataset.rank === rank;
+                btn.className = `rank-pill px-3 py-1 rounded-full text-xs font-semibold border ${active ? 'bg-orange-600 border-orange-600 text-white' : 'bg-slate-100 border-slate-200 text-slate-600'}`;
+            });
+        }
+        function selectSignupRole(role) {
+            signupRole = role;
+            document.querySelectorAll('.role-pill').forEach(btn => {
+                const active = btn.dataset.role === role;
+                btn.className = `role-pill px-3 py-1 rounded-full text-xs font-semibold border ${active ? 'bg-sky-600 border-sky-600 text-white' : 'bg-slate-100 border-slate-200 text-slate-600'}`;
+            });
+        }
+        function filterFeed(tag) {
+            activeFilter = tag;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const active = btn.dataset.filter === tag;
+                btn.className = `filter-pill whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${active ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-orange-400'}`;
+            });
+            renderFeed();
+        }
+
+        function switchView(view) {
+            ['feed', 'players', 'profile'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view));
+            document.querySelectorAll('.bnav-btn').forEach(btn => { btn.classList.remove('text-orange-600'); btn.classList.add('text-slate-500'); });
+            const activeBtn = document.getElementById(`bnav-${view}`);
+            if (activeBtn) { activeBtn.classList.remove('text-slate-500'); activeBtn.classList.add('text-orange-600'); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function handleMyProfileClick() { if (requireRealAuth('view your profile')) openProfile(currentUser.uid); }
+        function toggleNotifications() { document.getElementById('notif-panel').classList.toggle('hidden'); }
+
+        let activeCallStream = null, isCallMuted = false;
+        async function startCall(friendId, type = 'audio') {
+            if (!requireRealAuth('start a call')) return;
+            const friend = allProfiles.find(x => x.id === friendId) || { id: friendId, name: 'Friend', avatar: '' };
+            document.getElementById('call-modal').classList.remove('hidden');
+            document.getElementById('call-type-label').innerText = type === 'video' ? 'Video Call' : 'Voice Call';
+            document.getElementById('call-peer-name').innerText = friend.name;
+            document.getElementById('call-peer-avatar').src = friend.avatar || 'https://placehold.co/150x150/0284C7/FFFFFF?text=FF';
+            document.getElementById('call-status-text').innerText = 'Calling...';
+            document.getElementById('call-video-wrap').classList.toggle('hidden', type !== 'video');
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    activeCallStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+                    if (type === 'video') document.getElementById('call-local-video').srcObject = activeCallStream;
+                    document.getElementById('call-status-text').innerText = 'Connected';
+                }
+            } catch { document.getElementById('call-status-text').innerText = 'Ringing (mic/cam permission needed)'; }
+        }
+        function toggleCallMute() {
+            isCallMuted = !isCallMuted;
+            if (activeCallStream) activeCallStream.getAudioTracks().forEach(t => t.enabled = !isCallMuted);
+            document.getElementById('btn-call-mute').className = isCallMuted
+                ? 'w-12 h-12 rounded-full bg-amber-600 text-white flex items-center justify-center border border-amber-500'
+                : 'w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center border border-slate-600';
+            showToast(isCallMuted ? 'Microphone muted' : 'Microphone unmuted', 'info');
+        }
+        function endCall() {
+            if (activeCallStream) { activeCallStream.getTracks().forEach(t => t.stop()); activeCallStream = null; }
+            isCallMuted = false;
+            document.getElementById('call-modal').classList.add('hidden');
+            showToast('Call ended', 'info');
+        }
+
+        let liveStream = null, liveTimerInterval = null, liveSeconds = 0;
+        async function openLiveModal() {
+            if (!requireRealAuth('go live')) return;
+            document.getElementById('live-modal').classList.remove('hidden');
+            document.getElementById('live-no-cam').classList.add('hidden');
+            liveSeconds = 0;
+            document.getElementById('live-timer').innerText = '00:00';
+            if (liveTimerInterval) clearInterval(liveTimerInterval);
+            liveTimerInterval = setInterval(() => {
+                liveSeconds++;
+                document.getElementById('live-timer').innerText = `${String(Math.floor(liveSeconds / 60)).padStart(2, '0')}:${String(liveSeconds % 60).padStart(2, '0')}`;
+            }, 1000);
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    document.getElementById('live-preview-video').srcObject = liveStream;
+                } else document.getElementById('live-no-cam').classList.remove('hidden');
+            } catch { document.getElementById('live-no-cam').classList.remove('hidden'); }
+        }
+        function publishLivePost() {
+            const title = document.getElementById('live-title-input').value.trim() || 'Going Live now! Join my squad.';
+            allPosts.unshift({
+                id: 'live_' + Date.now(), authorId: currentUser.uid, authorName: currentUserProfile?.name || 'Player',
+                authorAvatar: currentUserProfile?.avatar || 'https://placehold.co/100x100/EA580C/FFFFFF?text=FF',
+                authorRank: currentUserProfile?.rank || 'Heroic', tag: 'Gameplay',
+                text: `[LIVE NOW] ${title}`, mediaUrl: null, mediaType: null, likes: [], comments: [], createdAt: Date.now()
+            });
+            saveJSON(LOCAL_POSTS_KEY, allPosts);
+            renderFeed();
+            showToast('Live notice shared to feed!', 'success');
+        }
+        function stopLiveStream() {
+            if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
+            if (liveTimerInterval) { clearInterval(liveTimerInterval); liveTimerInterval = null; }
+            document.getElementById('live-modal').classList.add('hidden');
+            showToast('Live stream ended', 'info');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+        function formatTime(ts) {
+            if (!ts) return 'Just now';
+            const diff = Math.floor((Date.now() - ts) / 60000);
+            if (diff < 1) return 'Just now';
+            if (diff < 60) return `${diff} min ago`;
+            const hrs = Math.floor(diff / 60);
+            if (hrs < 24) return `${hrs} hr ago`;
+            return `${Math.floor(hrs / 24)} day ago`;
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
